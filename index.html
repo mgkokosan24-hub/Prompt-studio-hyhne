@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prompt Studio — Portrait, Product, Architecture & 3D/Animation</title>
+  <style>
+    :root {
+      --bg: #0E1117;
+      --surface: #161B22;
+      --surface-2: #1F2630;
+      --border: #2A3341;
+      --primary: #6366F1;
+      --primary-hover: #4F46E5;
+      --secondary: #06B6D4;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --success: #10B981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px 16px 64px;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+
+    .brand h1 {
+      font-size: 1.6rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .filters-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .filter-label {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .tab-btn, .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover, .btn:hover {
+      background: var(--surface-2);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .type-btn.active {
+      background: var(--secondary);
+      border-color: var(--secondary);
+      color: #062129;
+      font-weight: 700;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      border-color: rgba(6, 182, 212, 0.45);
+      color: #67E8F9;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 240px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge.photo {
+      background: rgba(99, 102, 241, 0.18);
+      color: #A5B4FC;
+      border: 1px solid rgba(99, 102, 241, 0.4);
+    }
+
+    .badge.video {
+      background: rgba(6, 182, 212, 0.18);
+      color: #67E8F9;
+      border: 1px solid rgba(6, 182, 212, 0.4);
+    }
+
+    .cat-pill {
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: #CBD5E1;
+      border: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 1.06rem;
+      margin-top: 10px;
+      margin-bottom: 6px;
+    }
+
+    .prompt-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.89rem;
+      color: #E2E8F0;
+      white-space: pre-wrap;
+    }
+
+    .meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .card-actions button {
+      padding: 6px 11px;
+      font-size: 0.82rem;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 580px;
+      padding: 22px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      font-size: 1.25rem;
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    .form-group textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--success);
+      color: #06281E;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 10px;
+      display: none;
+      z-index: 100;
+    }
+
+    .toast.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Prompt Studio</h1>
+        <p>Portrait · Product · Architecture · 3D/Animation — Photo & Video Prompts</p>
+      </div>
+      <button class="btn btn-primary" onclick="openAddModal()">+ Prompt အသစ်ထည့်မယ်</button>
+    </header>
+
+    <div class="filters-panel">
+      <div class="filter-row" id="categoryFilters">
+        <span class="filter-label">Category:</span>
+        <button class="tab-btn active" data-category="all" onclick="setCategory('all', this)">All</button>
+        <button class="tab-btn" data-category="Portrait" onclick="setCategory('Portrait', this)">Portrait</button>
+        <button class="tab-btn" data-category="Product" onclick="setCategory('Product', this)">Product</button>
+        <button class="tab-btn" data-category="Architecture" onclick="setCategory('Architecture', this)">Architecture</button>
+        <button class="tab-btn" data-category="3D/Animation" onclick="setCategory('3D/Animation', this)">3D/Animation</button>
+      </div>
+
+      <div class="filter-row">
+        <span class="filter-label">Type:</span>
+        <button class="tab-btn type-btn active" data-type="all" onclick="setType('all', this)">All Types</button>
+        <button class="tab-btn type-btn" data-type="photo" onclick="setType('photo', this)">Photo Prompt</button>
+        <button class="tab-btn type-btn" data-type="video" onclick="setType('video', this)">Video Prompt</button>
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="ခေါင်းစဉ်၊ Category သို့မဟုတ် Prompt စာသား ရှာဖွေရန်..."
+          oninput="renderPrompts()"
+        />
+      </div>
+    </div>
+
+    <div id="promptGrid" class="grid"></div>
+  </div>
+
+  <!-- Add / Edit Modal -->
+  <div id="editModal" class="modal-backdrop">
+    <div class="modal">
+      <h2 id="modalTitle">Prompt ပြင်ဆင်ရန်</h2>
+      <form onsubmit="savePrompt(event)">
+        <input type="hidden" id="editId" />
+        <div class="form-group">
+          <label for="promptCategory">Category</label>
+          <select id="promptCategory">
+            <option value="Portrait">Portrait</option>
+            <option value="Product">Product</option>
+            <option value="Architecture">Architecture</option>
+            <option value="3D/Animation">3D/Animation</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="promptType">အမျိုးအစား (Type)</label>
+          <select id="promptType">
+            <option value="photo">Photo Prompt</option>
+            <option value="video">Video Prompt</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="promptTitle">ခေါင်းစဉ် (Title)</label>
+          <input type="text" id="promptTitle" required placeholder="ဥပမာ - Minimalist Perfume Bottle" />
+        </div>
+        <div class="form-group">
+          <label for="promptText">Prompt စာသား</label>
+          <textarea id="promptText" required></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModal('editModal')">ပယ်ဖျက်မယ်</button>
+          <button type="submit" class="btn btn-primary">သိမ်းဆည်းမယ်</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Remix / Variation Modal -->
+  <div id="remixModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>Prompt Remix / ပြန်လည်ဖန်တီးရန်</h2>
+      <form onsubmit="createRemixedPrompt(event)">
+        <input type="hidden" id="remixSourceId" />
+        <div class="form-group">
+          <label for="remixBaseText">မူလ Prompt</label>
+          <textarea id="remixBaseText" readonly></textarea>
+        </div>
+        <div class="form-group">
+          <label for="remixStyle">Color & Mood / Style ထပ်ပေါင်းရန်</label>
+          <select id="remixStyle">
+            <option value="">-- မရွေးချယ်ပါ --</option>
+            <option value="warm golden hour color grading, soft film grain">Warm Golden Hour + Film Grain</option>
+            <option value="cool studio rim lighting, crisp contrast, clean color palette">Cool Studio Rim + Crisp Contrast</option>
+            <option value="pastel minimalist editorial palette, soft diffused light">Pastel Minimalist Editorial</option>
+            <option value="vibrant neon cyan and amber accents, moody shadows">Neon Cyan & Amber Moody</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="remixCamera">Camera / Motion ထပ်ပေါင်းရန်</label>
+          <select id="remixCamera">
+            <option value="">-- မရွေးချယ်ပါ --</option>
+            <option value="85mm lens, shallow depth of field, sharp focus">85mm Lens, Shallow DOF</option>
+            <option value="24mm architectural tilt-shift perspective, straight vertical lines">24mm Architectural Tilt-Shift</option>
+            <option value="slow dolly-in camera movement, smooth cinematic motion">Slow Dolly-In, Smooth Motion</option>
+            <option value="smooth orbital camera pan, subtle depth parallax">Smooth Orbital Pan</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="remixCustomNote">ကိုယ်ပိုင် ထပ်ထည့်ချင်တဲ့ စာသား (Optional)</label>
+          <input type="text" id="remixCustomNote" placeholder="ဥပမာ - ultra-detailed textures, soft haze" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModal('remixModal')">ပယ်ဖျက်မယ်</button>
+          <button type="submit" class="btn btn-primary">Prompt အသစ် ဖန်တီးမယ်</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Copy ကူးယူပြီးပါပြီ!</div>
+
+  <script>
+    const STORAGE_KEY = "prompt_studio_items_v2";
+
+    const defaultPrompts = [
+      {
+        id: "p-photo-1",
+        category: "Portrait",
+        type: "photo",
+        title: "Golden Hour Editorial Portrait",
+        text: "Editorial portrait of a creative director by a sunlit window, warm late-afternoon light, natural skin texture, clean neutral backdrop, shot on 85mm lens.",
+        version: 1
+      },
+      {
+        id: "p-video-1",
+        category: "Portrait",
+        type: "video",
+        title: "Breeze & Soft Motion Portrait",
+        text: "Medium close-up cinematic video of a person looking calmly toward soft morning light, gentle wind moving hair and linen shirt, subtle shallow depth of field.",
+        version: 1
+      },
+      {
+        id: "pr-photo-1",
+        category: "Product",
+        type: "photo",
+        title: "Sculptural Skincare Bottle",
+        text: "Commercial product photography of a frosted glass serum bottle on natural travertine stone, crisp shadow play, soft studio highlights, minimal luxury aesthetic.",
+        version: 1
+      },
+      {
+        id: "pr-video-1",
+        category: "Product",
+        type: "video",
+        title: "Water Droplet & Product Reveal",
+        text: "Sleek macro product commercial shot of a matte black wireless headphones resting on dark slate, slow camera push-in with delicate light reflections.",
+        version: 1
+      },
+      {
+        id: "a-photo-1",
+        category: "Architecture",
+        type: "photo",
+        title: "Modern Courtyard Concrete House",
+        text: "Contemporary minimalist residence made of warm board-formed concrete, floor-to-ceiling glass, and indoor greenery, balanced daylight, architectural digest style.",
+        version: 1
+      },
+      {
+        id: "a-video-1",
+        category: "Architecture",
+        type: "video",
+        title: "Sunlight Sweeping Across Atrium",
+        text: "Architectural time-lapse style video of morning sunlight casting geometric shadows across a white plaster museum atrium, calm slow camera glide.",
+        version: 1
+      },
+      {
+        id: "3d-photo-1",
+        category: "3D/Animation",
+        type: "photo",
+        title: "Stylized 3D Cozy Desk Diorama",
+        text: "Cute stylized 3D render of a cozy miniature desk setup with warm desk lamp, books, and potted plant, clay and matte plastic materials, global illumination.",
+        version: 1
+      },
+      {
+        id: "3d-video-1",
+        category: "3D/Animation",
+        type: "video",
+        title: "3D Floating Abstract Shapes Loop",
+        text: "Seamless 3D animation loop of smooth iridescent glass and matte ceramic geometric forms gently rotating and floating in a clean studio space.",
+        version: 1
+      }
+    ];
+
+    let prompts = loadPrompts();
+    let currentCategory = "all";
+    let currentType = "all";
+
+    function loadPrompts() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultPrompts));
+        return [...defaultPrompts];
+      }
+      return JSON.parse(saved);
+    }
+
+    function saveToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(prompts));
+    }
+
+    function setCategory(category, btnEl) {
+      currentCategory = category;
+      document.querySelectorAll("#categoryFilters .tab-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+      renderPrompts();
+    }
+
+    function setType(type, btnEl) {
+      currentType = type;
+      document.querySelectorAll(".type-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+      renderPrompts();
+    }
+
+    function renderPrompts() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const grid = document.getElementById("promptGrid");
+
+      const filtered = prompts.filter(item => {
+        const matchesCategory = currentCategory === "all" || item.category === currentCategory;
+        const matchesType = currentType === "all" || item.type === currentType;
+        const matchesQuery =
+          !query ||
+          item.title.toLowerCase().includes(query) ||
+          item.category.toLowerCase().includes(query) ||
+          item.text.toLowerCase().includes(query);
+        return matchesCategory && matchesType && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<p class="meta">ရွေးချယ်ထားတဲ့ Filter နဲ့ ကိုက်ညီတဲ့ Prompt မရှိသေးပါ။</p>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => `
+        <article class="card">
+          <div>
+            <div class="card-top">
+              <div class="tags">
+                <span class="badge ${item.type}">${item.type}</span>
+                <span class="cat-pill">${escapeHtml(item.category)}</span>
+              </div>
+              <span class="meta">v${item.version || 1}</span>
+            </div>
+            <h3 class="card-title">${escapeHtml(item.title)}</h3>
+            <div class="prompt-box">${escapeHtml(item.text)}</div>
+          </div>
+          <div class="card-actions">
+            <button class="btn" onclick="copyText(${JSON.stringify(item.text)})">Copy</button>
+            <button class="btn" onclick="openEditModal('${item.id}')">Edit</button>
+            <button class="btn btn-secondary" onclick="openRemixModal('${item.id}')">Remix</button>
+            <button class="btn" onclick="deletePrompt('${item.id}')">Delete</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function openAddModal() {
+      document.getElementById("modalTitle").textContent = "Prompt အသစ်ထည့်ရန်";
+      document.getElementById("editId").value = "";
+      document.getElementById("promptCategory").value = currentCategory !== "all" ? currentCategory : "Portrait";
+      document.getElementById("promptType").value = currentType !== "all" ? currentType : "photo";
+      document.getElementById("promptTitle").value = "";
+      document.getElementById("promptText").value = "";
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function openEditModal(id) {
+      const item = prompts.find(p => p.id === id);
+      if (!item) return;
+      document.getElementById("modalTitle").textContent = "Prompt ပြင်ဆင်ရန်";
+      document.getElementById("editId").value = item.id;
+      document.getElementById("promptCategory").value = item.category || "Portrait";
+      document.getElementById("promptType").value = item.type;
+      document.getElementById("promptTitle").value = item.title;
+      document.getElementById("promptText").value = item.text;
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function savePrompt(e) {
+      e.preventDefault();
+      const id = document.getElementById("editId").value;
+      const category = document.getElementById("promptCategory").value;
+      const type = document.getElementById("promptType").value;
+      const title = document.getElementById("promptTitle").value.trim();
+      const text = document.getElementById("promptText").value.trim();
+
+      if (!title || !text) return;
+
+      if (id) {
+        prompts = prompts.map(p =>
+          p.id === id ? { ...p, category, type, title, text, version: (p.version || 1) + 1 } : p
+        );
+        showToast("ပြင်ဆင်ပြီး သိမ်းဆည်းလိုက်ပါပြီ!");
+      } else {
+        prompts.unshift({
+          id: String(Date.now()),
+          category,
+          type,
+          title,
+          text,
+          version: 1
+        });
+        showToast("Prompt အသစ် ထည့်ပြီးပါပြီ!");
+      }
+
+      saveToStorage();
+      closeModal("editModal");
+      renderPrompts();
+    }
+
+    function openRemixModal(id) {
+      const item = prompts.find(p => p.id === id);
+      if (!item) return;
+      document.getElementById("remixSourceId").value = item.id;
+      document.getElementById("remixBaseText").value = i
